@@ -514,9 +514,21 @@
     return `<div class="stack narrow"><h1>About this manual</h1>${M.about.map((b) => blockHTML(b, { figs: [], n: 0 })).join('')}` +
       secH('Preferences') + menuHTML() + `</div>`;
   }
+  function offlineHTML() {
+    const o = window.MMOffline; if (!o) return '';
+    const v = o.version ? ' Version ' + o.version + '.' : '';
+    const msg = {
+      ready: 'Saved on this device: the manual opens with no signal.' + v + ' On a phone, add it to the home screen so the copy is kept.',
+      saving: 'Saving a copy to this device…',
+      updated: 'A newer version is saved.' + v,
+      failed: 'An offline copy could not be saved. It will try again the next time you open the manual with a connection.',
+      unsupported: 'This browser cannot keep an offline copy.'
+    }[o.state];
+    return `<div id="offl"><span class="eyebrow">Offline use</span><p class="offl">${msg}</p>${o.state === 'updated' ? '<button type="button" class="btn" data-act="reload">Reload to use it</button>' : ''}</div>`;
+  }
   function menuHTML() {
     return `<div class="menu"><div><span class="eyebrow">Units shown first</span><div class="seg"><button type="button" data-act="units" data-u="metric" aria-pressed="${state.units === 'metric'}">Metric (N·m, L)</button><button type="button" data-act="units" data-u="us" aria-pressed="${state.units === 'us'}">US (ft·lb, qt)</button></div></div>` +
-      `<button type="button" class="btn" data-act="wake">Keep the screen on while I work</button><button type="button" class="btn" data-act="reset-all">Clear all step checkmarks</button></div>`;
+      `<button type="button" class="btn" data-act="wake">Keep the screen on while I work</button><button type="button" class="btn" data-act="reset-all">Clear all step checkmarks</button>${offlineHTML()}</div>`;
   }
   const STATIC = { home: pageHome, contents: pageContents, diagrams: pageDiagrams, specs: pageSpecs, diagnose: pageDiagnose, search: pageSearch, schedule: pageSchedule, about: pageAbout };
   const TAB_OF = (id) => {
@@ -604,6 +616,7 @@
       else if (navigator.wakeLock) navigator.wakeLock.request('screen').then((w) => { wake = w; toast('Screen will stay on'); }).catch(() => toast('This viewer does not allow keeping the screen on'));
       else toast('This browser cannot keep the screen on');
     }
+    else if (a === 'reload') location.reload();
     else if (a === 'reset-all') { M.docs.forEach((d) => store.del('chk:' + d.id)); closeSheet(); render(true); toast('All checkmarks cleared'); }
     else if (a === 'chk') { const li = act.closest('li'); const i = +li.dataset.step; let done = store.get('chk:' + current, []); done = done.includes(i) ? done.filter((x) => x !== i) : done.concat(i); store.set('chk:' + current, done); progress(page); }
     else if (a === 'chk-reset') { store.del('chk:' + current); progress(page); }
@@ -644,5 +657,6 @@
   if (hot && hot.snapshot) hot.snapshot(() => ({ q: state.q, dtc: state.dtc, odo: state.odo, odoUnit: state.odoUnit }));
   if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
 
-  window.MM = { R, refsTo, refsFrom, valText };
+  document.addEventListener('mm:offline', () => { const el = document.getElementById('offl'); if (el) el.outerHTML = offlineHTML(); });
+  window.MM = { R, refsTo, refsFrom, valText, toast };
 })();

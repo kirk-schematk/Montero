@@ -437,6 +437,7 @@ figcaption { font-size: 14px; color: var(--ink2); padding-top: 6px; max-width: 6
 #toast.on { opacity: 1; }
 
 .menu { display: flex; flex-direction: column; gap: 12px; }
+.menu .offl { margin: 4px 0 8px; font-size: 14px; line-height: 1.45; color: var(--ink2); }
 .seg { display: flex; border: 1.5px solid var(--ink); }
 .seg button { flex: 1; border: 0; background: var(--panel); padding: 12px 8px; cursor: pointer; font: 600 15px/1 var(--display); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink2); }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }

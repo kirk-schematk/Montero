@@ -78,6 +78,9 @@ M.dtcs.forEach((d) => (d.see || []).forEach((s) => need(d.id, s, null, 'see')));
 M.home.tiles.forEach((s) => need('home', s, 'spec', 'tile')); M.home.jobs.forEach((s) => need('home', s, 'doc', 'job')); need('home', M.home.heroFig, 'fig', 'hero');
 M.schedule.forEach((s) => { if (s.doc) need('schedule', s.doc, 'doc', s.item); });
 
+const swBuild = require('./build-sw.js');
+if (fs.existsSync(swBuild.out) && fs.readFileSync(swBuild.out, 'utf8') !== swBuild.generate()) errors.push('sw.js is out of date: run node tools/build-sw.js');
+
 const unused = (list, label) => { const u = list.filter((e) => !used.has(e.id)).map((e) => e.id); if (u.length) notes.push(`unused ${label}: ${u.join(', ')}`); };
 unused(M.figs, 'figures'); unused(M.parts, 'parts'); unused(M.specs, 'specs'); unused(M.tools, 'tools');
 const emptyCh = M.chapters.filter((c) => !M.docs.some((d) => d.ch === c.id)).map((c) => c.id);
